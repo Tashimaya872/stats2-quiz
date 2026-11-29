@@ -36,10 +36,22 @@
     "prefix": "test"
   },
   {
+    "id": "anova",
+    "name": "分散分析・実験計画",
+    "file": "anova.json",
+    "prefix": "anova"
+  },
+  {
     "id": "regression",
     "name": "回帰・相関",
     "file": "regression.json",
     "prefix": "reg"
+  },
+  {
+    "id": "time-series",
+    "name": "時系列データ",
+    "file": "time-series.json",
+    "prefix": "ts"
   },
   {
     "id": "data-collection",

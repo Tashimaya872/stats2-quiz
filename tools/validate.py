@@ -224,8 +224,8 @@ def check_question(where: str, q: dict, cat: dict, seen: dict) -> None:
     if "verify" in q:
         check_verify(where, q)
     else:
-        numeric = sum(first_number(c) is not None for c in choices)
-        if numeric == len(choices):
+        pure = re.compile(r"^\$?\s*-?[\d.,]+\s*(\\%)?\s*\$?\s*%?$")
+        if all(pure.match(c.strip()) for c in choices):
             warn(where, "選択肢がすべて数値ですが verify がありません（計算問題なら追加してください）")
 
 
