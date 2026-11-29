@@ -36,6 +36,30 @@ function recordAnswer(id, correct) {
   saveRecord();
 }
 
+// ===== メモ（localStorage） =====
+// memos[問題id] = { t: 本文, u: 更新日時(ISO) }
+const MEMO_KEY = 'stats2quiz.memo.v1';
+function loadMemos() {
+  try {
+    const m = JSON.parse(localStorage.getItem(MEMO_KEY));
+    if (m && typeof m === 'object') return m;
+  } catch (e) { /* 壊れていたら初期化 */ }
+  return {};
+}
+let memos = loadMemos();
+
+function getMemo(id) { return memos[id] ? memos[id].t : ''; }
+
+function setMemo(id, text) {
+  if (text.trim()) memos[id] = { t: text, u: new Date().toISOString() };
+  else delete memos[id];
+  try { localStorage.setItem(MEMO_KEY, JSON.stringify(memos)); } catch (e) { /* 保存できない環境 */ }
+}
+
+function memoIds() {
+  return state.questions.filter(q => memos[q.id]).map(q => q.id);
+}
+
 function isWrong(id) {
   const r = record.q[id];
   return !!r && r.last === 0;
@@ -151,6 +175,10 @@ function renderHome() {
     }),
   }, `全分野からランダム ${MIX_COUNT}問`);
 
+  const nMemo = memoIds().length;
+  const memoBtn = h('button', { class: 'btn', onclick: renderMemos },
+    nMemo ? `📝 メモ一覧（${nMemo}件）` : '📝 メモ一覧');
+
   const list = h('div', { class: 'cat-list' },
     state.categories.map(cat => {
       const s = categoryStats(cat.id);
@@ -189,10 +217,12 @@ function renderHome() {
     h('h1', {}, '統計検定2級ドリル'),
     h('p', { class: 'sub' }, `全${state.questions.length}問・${state.categories.length}分野`),
     summary,
-    h('div', { style: 'margin-top:16px' }, reviewBtn, mixBtn),
+    h('div', { style: 'margin-top:16px' }, reviewBtn, mixBtn, memoBtn),
     h('h2', {}, '分野を選んで出題'),
     list,
-    h('div', { class: 'footer' }, reset),
+    h('div', { class: 'footer' }, reset,
+      h('p', { class: 'note' },
+        '本アプリは統計検定2級の出題範囲に沿ったオリジナル問題による非公式の学習用アプリです。統計検定の実施団体とは関係ありません。')),
   );
 }
 
@@ -218,6 +248,19 @@ function renderQuestion() {
   const progress = h('div', { class: 'progress' },
     h('span', { style: `width:${(s.index / s.ids.length) * 100}%` }));
 
+  const hints = q.hints || [];
+  let hintShown = 0;
+  const hintList = h('div', { class: 'hint-list' });
+  const hintBtn = hints.length ? h('button', {
+    class: 'btn hint-btn',
+    onclick: () => {
+      hintList.append(rich('hint', `💡 ヒント${hints.length > 1 ? hintShown + 1 : ''}：${hints[hintShown]}`));
+      hintShown += 1;
+      if (hintShown >= hints.length) hintBtn.remove();
+      else hintBtn.textContent = `次のヒントを見る（${hintShown + 1}/${hints.length}）`;
+    },
+  }, hints.length > 1 ? `ヒントを見る（1/${hints.length}）` : 'ヒントを見る') : '';
+
   const feedback = h('div', { class: 'feedback' });
   const nextBar = h('div', { class: 'next-bar' });
 
@@ -234,6 +277,7 @@ function renderQuestion() {
     answered = true;
     const correct = choices[i] === q.answer;
     recordAnswer(q.id, correct);
+    if (hintBtn) hintBtn.remove();
     s.results.push({ id: q.id, correct });
 
     buttons.forEach((b, j) => {
@@ -249,6 +293,11 @@ function renderQuestion() {
         correct ? '' : h('p', {}, '正解：', inlineRich(q.answer)),
         h('h3', {}, '解説'),
         rich('', q.explanation),
+        (q.qa || []).length ? h('div', { class: 'qa' },
+          h('h3', {}, '補足 Q&A'),
+          q.qa.map(item => h('div', { class: 'qa-item' },
+            rich('qa-q', `Q. ${item.q}`),
+            rich('qa-a', `A. ${item.a}`)))) : '',
       ),
     );
 
@@ -271,9 +320,93 @@ function renderQuestion() {
       h('span', { class: 'badge' }, `${cat ? cat.name : q.category}・難易度 ${'★'.repeat(q.difficulty)}`),
       rich('question', q.question),
     ),
+    hintList,
+    hintBtn,
     h('div', { class: 'choices' }, buttons),
     feedback,
+    memoSection(q.id),
     nextBar,
+  );
+}
+
+function memoSection(id) {
+  const ta = h('textarea', {
+    class: 'memo-input',
+    rows: 3,
+    placeholder: '疑問点や覚えておきたいことを書いておきましょう（自動で保存されます）',
+  });
+  ta.value = getMemo(id);
+  const status = h('span', { class: 'memo-status' });
+  let timer;
+  ta.addEventListener('input', () => {
+    setMemo(id, ta.value);
+    status.textContent = '保存しました';
+    clearTimeout(timer);
+    timer = setTimeout(() => { status.textContent = ''; }, 1500);
+  });
+  return h('details', { class: 'card memo', open: !!getMemo(id) },
+    h('summary', {}, '📝 この問題のメモ', status),
+    ta);
+}
+
+// ===== メモ一覧 =====
+function memoExportText() {
+  const lines = [`【統計2級ドリル メモ】${new Date().toLocaleDateString('ja-JP')}`];
+  for (const id of memoIds()) {
+    const q = state.byId.get(id);
+    const cat = state.categories.find(c => c.id === q.category);
+    const head = q.question.split('\n')[0];
+    lines.push('', `■ ${id}（${cat ? cat.name : q.category}）`,
+      `問題：${head.length > 50 ? head.slice(0, 50) + '…' : head}`,
+      `メモ：${memos[id].t}`);
+  }
+  return lines.join('\n');
+}
+
+async function copyText(text, btn) {
+  const label = btn.textContent;
+  try {
+    await navigator.clipboard.writeText(text);
+    btn.textContent = 'コピーしました';
+  } catch (e) {
+    btn.textContent = 'コピーできませんでした';
+  }
+  setTimeout(() => { btn.textContent = label; }, 1800);
+}
+
+function renderMemos() {
+  const ids = memoIds();
+  const items = ids.map(id => {
+    const q = state.byId.get(id);
+    const cat = state.categories.find(c => c.id === q.category);
+    const head = q.question.split('\n')[0];
+    return h('section', { class: 'card memo-card' },
+      h('span', { class: 'badge' }, `${cat ? cat.name : q.category}・${id}`),
+      h('div', { class: 'memo-q' }, inlineRich(head.length > 70 ? head.slice(0, 70) + '…' : head)),
+      h('div', { class: 'memo-text' }, memos[id].t),
+      (q.qa || []).length ? h('div', { class: 'sub' }, `補足 Q&A ${q.qa.length}件あり`) : '',
+      h('button', {
+        class: 'btn',
+        onclick: () => startSession({ title: 'メモの問題', ids: [id] }),
+      }, 'この問題を解く'));
+  });
+
+  const copyBtn = h('button', { class: 'btn primary', disabled: !ids.length,
+    onclick: () => copyText(memoExportText(), copyBtn) }, 'メモをすべてコピー');
+  const shareBtn = navigator.share && ids.length
+    ? h('button', { class: 'btn', onclick: () => navigator.share({ text: memoExportText() }).catch(() => {}) }, 'メモを共有（メール・メモアプリなど）')
+    : '';
+
+  show(
+    h('div', { class: 'topbar' },
+      h('button', { class: 'btn ghost', onclick: renderHome }, '← ホーム'),
+      h('div', { class: 'title' }, 'メモ一覧'),
+      h('div', { class: 'count' }, `${ids.length}件`)),
+    ids.length
+      ? h('p', { class: 'sub' }, '問題を解くときに「📝 この問題のメモ」から書けます。コピーした内容を Claude に渡すと、疑問点への補足解説を問題に追加できます。')
+      : h('p', { class: 'sub' }, 'まだメモはありません。問題画面の「📝 この問題のメモ」から書けます。'),
+    copyBtn, shareBtn,
+    h('div', { class: 'memo-list' }, items),
   );
 }
 

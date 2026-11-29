@@ -11,6 +11,7 @@
   - 正解 (answer) が選択肢 (choices) に含まれているか、選択肢の重複
   - 数式の区切り記号 $ が各行で閉じているか
   - verify がある問題は、式を scipy などで計算し直して正解と一致するか
+  - hints（段階ヒント 1〜3個）と qa（メモへの補足 Q&A）の形式
 エラーが1件でもあれば終了コード 1 を返す（GitHub Actions はここで止まり、公開されない）。
 """
 from __future__ import annotations
@@ -37,7 +38,7 @@ REQUIRED = {
     "answer": str,
     "explanation": str,
 }
-OPTIONAL = {"verify": dict}
+OPTIONAL = {"hints": list, "qa": list, "verify": dict}
 ID_RE = re.compile(r"^[a-z]+-\d{3}$")
 NUM_RE = re.compile(r"-?\d+(?:\.\d+)?")
 
@@ -196,6 +197,29 @@ def check_question(where: str, q: dict, cat: dict, seen: dict) -> None:
         check_dollars(where, f, q[f])
     for i, c in enumerate(choices):
         check_dollars(where, f"choices[{i}]", c)
+
+    if "hints" in q:
+        hints = q["hints"]
+        if not 1 <= len(hints) <= 3 or not all(isinstance(t, str) and t.strip() for t in hints):
+            err(where, "hints は空でない文字列 1〜3 個の配列にしてください")
+        else:
+            for i, t in enumerate(hints):
+                check_dollars(where, f"hints[{i}]", t)
+                if q["answer"] in t:
+                    warn(where, f"hints[{i}] に正解の文字列がそのまま含まれています")
+    else:
+        warn(where, "hints がありません（学習初期のため全問に付ける方針）")
+
+    if "qa" in q:
+        for i, item in enumerate(q["qa"]):
+            if not isinstance(item, dict) or set(item) - {"q", "a", "date"} \
+                    or not all(isinstance(item.get(k), str) and item[k].strip() for k in ("q", "a")):
+                err(where, f"qa[{i}] は {{q, a, date(任意)}} の形にしてください")
+                continue
+            if "date" in item and not re.match(r"^\d{4}-\d{2}-\d{2}$", str(item["date"])):
+                err(where, f"qa[{i}].date は YYYY-MM-DD 形式にしてください")
+            check_dollars(where, f"qa[{i}].q", item["q"])
+            check_dollars(where, f"qa[{i}].a", item["a"])
 
     if "verify" in q:
         check_verify(where, q)

@@ -12,6 +12,8 @@
   --ng: #b91c1c;
   --ng-soft: #fdecec;
   --bar-bg: #e7ebe9;
+  --hint-soft: #fff8db;
+  --hint-border: #f1dd8a;
   --radius: 14px;
   color-scheme: light;
 }
@@ -31,6 +33,8 @@
     --ng: #f87171;
     --ng-soft: #3a1b1b;
     --bar-bg: #2a3431;
+    --hint-soft: #2e2a17;
+    --hint-border: #5b5124;
     color-scheme: dark;
   }
 }
@@ -216,3 +220,62 @@ button { font: inherit; color: inherit; }
 /* ---------- KaTeX ---------- */
 .katex { font-size: 1.05em; }
 .katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; margin: 0.4em 0; }
+
+/* ---------- hints ---------- */
+.hint-list { display: grid; gap: 8px; margin-top: 12px; }
+.hint-list:empty { display: none; }
+.hint {
+  background: var(--hint-soft);
+  border: 1px solid var(--hint-border);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  font-size: 0.95rem;
+}
+.btn.hint-btn {
+  margin-top: 12px;
+  min-height: 48px;
+  background: var(--hint-soft);
+  border-color: var(--hint-border);
+  color: var(--text);
+}
+
+/* ---------- Q&A ---------- */
+.qa { margin-top: 16px; padding-top: 12px; border-top: 1px dashed var(--border); }
+.qa-item + .qa-item { margin-top: 12px; }
+.qa-q { font-weight: 700; }
+
+/* ---------- memo ---------- */
+.memo { margin-top: 16px; padding: 0; }
+.memo summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 14px 16px;
+  min-height: 52px;
+  font-weight: 600;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.memo summary::-webkit-details-marker { display: none; }
+.memo[open] summary { padding-bottom: 8px; }
+.memo-status { color: var(--ok); font-size: 0.85rem; font-weight: 500; }
+.memo-input {
+  display: block;
+  width: calc(100% - 32px);
+  margin: 0 16px 16px;
+  min-height: 96px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px; /* 16px 未満だと iPhone で入力時に画面が拡大される */
+  line-height: 1.6;
+  resize: vertical;
+}
+.memo-list { display: grid; gap: 12px; margin-top: 16px; }
+.memo-card .memo-q { font-size: 0.92rem; color: var(--muted); }
+.memo-card .memo-text { white-space: pre-wrap; margin: 8px 0 12px; }
+
+.note { color: var(--muted); font-size: 0.75rem; margin-top: 16px; line-height: 1.6; }
