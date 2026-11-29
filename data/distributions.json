@@ -1,0 +1,78 @@
+[
+  {
+    "id": "dist-001",
+    "category": "distributions",
+    "difficulty": 2,
+    "question": "1回の試行で成功する確率が $0.3$ の独立な試行を10回行う。成功回数がちょうど2回である確率に最も近いものはどれか。",
+    "choices": [
+      "$0.233$",
+      "$0.267$",
+      "$0.090$",
+      "$0.149$"
+    ],
+    "answer": "$0.233$",
+    "explanation": "成功回数 $X$ は二項分布 $B(10,\\ 0.3)$ に従います。\n$$P(X=k) = {}_{n}\\mathrm{C}_{k}\\, p^k (1-p)^{n-k}$$\nより\n$$P(X=2) = {}_{10}\\mathrm{C}_{2} \\times 0.3^2 \\times 0.7^8$$\n$$= 45 \\times 0.09 \\times 0.05765 \\approx 0.233$$\n${}_{10}\\mathrm{C}_{2} = 45$（2回の成功が10回のうちどこで起こるかの組合せ）を掛け忘れないようにしましょう。$0.267$ は $P(X=3)$ の値です。",
+    "verify": {
+      "expr": "stats.binom.pmf(2, 10, 0.3)",
+      "value": 0.233,
+      "tol": 0.0005
+    }
+  },
+  {
+    "id": "dist-002",
+    "category": "distributions",
+    "difficulty": 1,
+    "question": "確率変数 $X$ が二項分布 $B(50,\\ 0.2)$ に従うとき、$X$ の分散はどれか。",
+    "choices": [
+      "$8$",
+      "$10$",
+      "$2.83$",
+      "$40$"
+    ],
+    "answer": "$8$",
+    "explanation": "二項分布 $B(n,\\ p)$ の期待値と分散は\n$$E(X) = np,\\qquad V(X) = np(1-p)$$\nです。よって\n$$V(X) = 50 \\times 0.2 \\times 0.8 = 8$$\n$10$ は期待値、$\\sqrt{8} \\approx 2.83$ は標準偏差です。",
+    "verify": {
+      "expr": "stats.binom.var(50, 0.2)",
+      "value": 8,
+      "tol": 0.001
+    }
+  },
+  {
+    "id": "dist-003",
+    "category": "distributions",
+    "difficulty": 2,
+    "question": "ある窓口に1分あたりに来る客の数は、平均 $2$ 人のポアソン分布に従うとする。ある1分間に客が1人も来ない確率に最も近いものはどれか。",
+    "choices": [
+      "$0.135$",
+      "$0.271$",
+      "$0.368$",
+      "$0.865$"
+    ],
+    "answer": "$0.135$",
+    "explanation": "平均 $\\lambda$ のポアソン分布では\n$$P(X=k) = \\frac{\\lambda^k e^{-\\lambda}}{k!}$$\nです。$\\lambda = 2,\\ k = 0$ を代入すると\n$$P(X=0) = \\frac{2^0 e^{-2}}{0!} = e^{-2} \\approx 0.135$$\n$0.271$ は $P(X=1) = 2e^{-2}$、$0.865$ は $1 - e^{-2}$（1人以上来る確率）です。",
+    "verify": {
+      "expr": "stats.poisson.pmf(0, 2)",
+      "value": 0.135,
+      "tol": 0.0005
+    }
+  },
+  {
+    "id": "dist-004",
+    "category": "distributions",
+    "difficulty": 2,
+    "question": "確率変数 $X$ が正規分布 $N(50,\\ 10^2)$ に従うとき、$P(X > 70)$ に最も近いものはどれか。",
+    "choices": [
+      "$0.0228$",
+      "$0.0456$",
+      "$0.1587$",
+      "$0.4772$"
+    ],
+    "answer": "$0.0228$",
+    "explanation": "標準化 $Z = \\dfrac{X - \\mu}{\\sigma}$ を行います。\n$$Z = \\frac{70 - 50}{10} = 2$$\nなので $P(X > 70) = P(Z > 2)$ です。標準正規分布表より $P(0 \\le Z \\le 2) \\approx 0.4772$ なので\n$$P(Z > 2) = 0.5 - 0.4772 = 0.0228$$\n$0.0456$ は両側の確率 $P(|Z| > 2)$ です。",
+    "verify": {
+      "expr": "stats.norm.sf(70, loc=50, scale=10)",
+      "value": 0.0228,
+      "tol": 0.0001
+    }
+  }
+]

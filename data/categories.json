@@ -1,0 +1,50 @@
+[
+  {
+    "id": "descriptive",
+    "name": "記述統計",
+    "file": "descriptive.json",
+    "prefix": "desc"
+  },
+  {
+    "id": "probability",
+    "name": "確率",
+    "file": "probability.json",
+    "prefix": "prob"
+  },
+  {
+    "id": "distributions",
+    "name": "確率分布",
+    "file": "distributions.json",
+    "prefix": "dist"
+  },
+  {
+    "id": "sampling",
+    "name": "標本分布",
+    "file": "sampling.json",
+    "prefix": "samp"
+  },
+  {
+    "id": "estimation",
+    "name": "推定",
+    "file": "estimation.json",
+    "prefix": "est"
+  },
+  {
+    "id": "testing",
+    "name": "検定",
+    "file": "testing.json",
+    "prefix": "test"
+  },
+  {
+    "id": "regression",
+    "name": "回帰・相関",
+    "file": "regression.json",
+    "prefix": "reg"
+  },
+  {
+    "id": "data-collection",
+    "name": "データの収集",
+    "file": "data-collection.json",
+    "prefix": "data"
+  }
+]
